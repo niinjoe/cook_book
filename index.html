@@ -567,12 +567,22 @@
     .plan-at{ white-space:normal; width:auto; min-width:70px; }
   }
 
+  /* ---------- Bulk ferment estimate ---------- */
+  .bulk-box{ border:1px solid var(--line); background:var(--paper); border-radius:var(--radius); padding:14px 16px; margin:4px 0 20px; }
+  .bulk-input{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:4px 0 12px; font-size:13px; font-weight:600; color:var(--ink-soft); }
+  .bulk-input input{ width:70px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:18px; font-weight:600; padding:4px 6px; border:1px solid var(--line); border-radius:var(--radius); background:var(--field); color:var(--ink); }
+  .bulk-unit{ font-family:'IBM Plex Mono',monospace; font-size:15px; color:var(--ink); }
+  .bulk-results{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:10px; }
+  .bulk-results > div{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; text-align:center; }
+  .bulk-big{ display:block; font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:600; color:var(--rust-deep); }
+  .bulk-lbl{ display:block; font-size:11px; color:var(--ink-soft); margin-top:3px; text-transform:uppercase; letter-spacing:0.05em; }
+
   /* ---------- Print / Save-as-PDF ---------- */
   @media print{
     @page{ margin: 0.6in; }
     body{ background:#fff; }
     .login-screen, .sidebar, .back-btn, .detail-row-actions, .toast, .modal-overlay,
-    .pill-row, .stepper button, #signOutBtn, .fav-btn, .check-hint, .offline-bar, .ing-tools, #timerTray, .cook, .log-del, .plan-closed, .plan-box{ display:none !important; }
+    .pill-row, .stepper button, #signOutBtn, .fav-btn, .check-hint, .offline-bar, .ing-tools, #timerTray, .cook, .log-del, .plan-closed, .plan-box, .bulk-box{ display:none !important; }
     .timer-chip{ background:none !important; padding:0 !important; color:inherit !important; }
     .ingredient-list li.done, .steps-list li.done{ opacity:1 !important; text-decoration:none !important; }
     .ingredient-list li.done > span:first-child{ text-decoration:none !important; }
@@ -2074,6 +2084,109 @@ function downloadPlanIcs(r){
   showToast('Calendar file downloaded — open it to add the steps with reminders');
 }
 
+/* ===================== Bulk fermentation estimate from dough temperature ===================== */
+// Reference points from The Sourdough Journey's bulk fermentation chart (V2.0): dough temperature (°F),
+// target rise (%), planning window (hours). The chart assumes a Tartine-style loaf (~20% starter, 75% water,
+// 2% salt) that gets a 12-16 hr cold retard after shaping. Between rows the values are interpolated.
+const BULK_CHART = [
+  { f: 65, rise: 100, lo: 12,  hi: 16 },
+  { f: 70, rise: 75,  lo: 8,   hi: 12 },
+  { f: 75, rise: 50,  lo: 5,   hi: 7 },
+  { f: 80, rise: 30,  lo: 3.5, hi: 5.5 }
+];
+function bulkEstimate(tempF){
+  const first = BULK_CHART[0], last = BULK_CHART[BULK_CHART.length - 1];
+  const clampF = Math.min(last.f, Math.max(first.f, tempF));
+  let a = first, b = last;
+  for(let i = 0; i < BULK_CHART.length - 1; i++){
+    if(clampF >= BULK_CHART[i].f && clampF <= BULK_CHART[i + 1].f){ a = BULK_CHART[i]; b = BULK_CHART[i + 1]; break; }
+  }
+  const t = b.f === a.f ? 0 : (clampF - a.f) / (b.f - a.f);
+  const lerp = (x, y)=> x + (y - x) * t;
+  return {
+    rise: Math.round(lerp(a.rise, b.rise) / 5) * 5,
+    lo: Math.round(lerp(a.lo, b.lo) * 4) / 4,
+    hi: Math.round(lerp(a.hi, b.hi) * 4) / 4,
+    above: tempF > last.f,
+    below: tempF < first.f,
+    warm: tempF >= 76
+  };
+}
+function fmtHours(h){ return `${fracText(h, 'quarters')} hr${h === 1 ? '' : 's'}`; }
+// Flour going into the dough (scaled), skipping the starter/levain build, to estimate the starting volume.
+// Ripe starter/levain added to the dough counts as half flour (100% hydration). When a recipe lists
+// alternative versions (e.g. "Standard" and "Rustic variant"), only the first version is counted.
+function doughFlourGrams(r, factor){
+  let ings = (r.ingredients || []).filter(i=> i.unit === 'g' && !/levain|starter/i.test(i.section || ''));
+  const sections = [...new Set(ings.map(i=> i.section || ''))];
+  if(sections.some(sec=> /variant|alternative|option/i.test(sec))) ings = ings.filter(i=> (i.section || '') === sections[0]);
+  return ings.reduce((sum, i)=>{
+    if(/flour/i.test(i.name)) return sum + (i.amount || 0) * factor;
+    if(/starter|levain/i.test(i.name)) return sum + (i.amount || 0) * factor / 2;
+    return sum;
+  }, 0);
+}
+function renderBulkEstimator(r, factor){
+  if(!r.schedule || r.schedule.bulk_phase == null) return '';
+  const unit = prefs.tempUnit === 'C' ? 'C' : 'F';
+  const tempF = prefs.doughTempF != null ? prefs.doughTempF : 78;
+  const shown = unit === 'C' ? Math.round((tempF - 32) * 5 / 9 * 2) / 2 : Math.round(tempF);
+  const est = bulkEstimate(tempF);
+  const mid = Math.round((est.lo + est.hi) / 2 * 4) / 4;
+  const flour = doughFlourGrams(r, factor);
+  const startMl = Math.round(flour * 1.5 / 10) * 10;
+  const endMl = Math.round(startMl * (1 + est.rise / 100) / 10) * 10;
+  const recipeRange = (r.schedule.phases[r.schedule.bulk_phase] || {}).range || '';
+  return `<div class="bulk-box">
+    <div class="plan-head">
+      <h3 class="section-h" style="margin:0; border:none;">Bulk ferment estimate</h3>
+      <span class="seg"><button class="${unit==='F'?'on':''}" data-tunit="F">°F</button><button class="${unit==='C'?'on':''}" data-tunit="C">°C</button></span>
+    </div>
+    <div class="bulk-input">
+      <label for="doughTemp">Dough temperature</label>
+      <div class="stepper"><button type="button" id="dtMinus" aria-label="Colder">−</button>
+        <input type="number" id="doughTemp" value="${shown}" step="${unit === 'C' ? 0.5 : 1}" inputmode="decimal">
+        <button type="button" id="dtPlus" aria-label="Warmer">+</button></div>
+      <span class="bulk-unit">°${unit}</span>
+    </div>
+    <div class="bulk-results">
+      <div><span class="bulk-big">${est.above ? '~' : ''}${est.rise}%</span><span class="bulk-lbl">target rise</span></div>
+      <div><span class="bulk-big">${est.above ? `under ${fmtHours(est.lo)}` : `${fracText(est.lo, 'quarters')}–${fmtHours(est.hi)}`}</span><span class="bulk-lbl">planning window</span></div>
+      ${startMl ? `<div><span class="bulk-big">${formatNum(endMl)} ml</span><span class="bulk-lbl">end volume${r.baseYield * factor > 1 && /loa/i.test(r.yieldUnit) ? ', whole batch' : ''} (starts ≈ ${formatNum(startMl)} ml)</span></div>` : ''}
+    </div>
+    ${est.above ? `<div class="plan-warn">Above 80°F / 27°C is off the chart. Warm dough ferments fast and keeps going during shaping and in the fridge, so end bulk early, at about 30% rise, and go by the dough: domed, jiggly, bubbles on the sides and top.</div>`
+      : est.warm ? `<div class="plan-warn">Warm dough: the rise target is the low end. It keeps fermenting while you shape and while it chills, so also check the dough itself: domed edges, a jiggle when you shake the bowl, bubbles on the sides and top.</div>` : ''}
+    ${est.below ? `<div class="plan-warn">Below 65°F / 18°C is off the chart: expect more than 16 hours. A warmer spot (oven with the light on) speeds it up.</div>` : ''}
+    <div class="plan-foot">
+      ${r.schedule.phases[r.schedule.bulk_phase] ? `<button class="icon-btn" id="bulkToPlan">Use ${fmtHours(mid)} in the timing plan</button>` : ''}
+      <span class="plan-note">Go by the rise, not the clock. Measure the center of the dough with a probe thermometer; if it changes during bulk, use the latest reading. A straight-sided container with ml marks makes the rise easy to read. The recipe's own range is ${escapeHtml(recipeRange)}. Guide numbers from The Sourdough Journey's bulk fermentation chart, which assumes a 12-16 hr cold retard after shaping. If a bake under-proofs, aim about 10% higher next time.</span>
+    </div>
+  </div>`;
+}
+function wireBulkEstimator(main, r){
+  if(!r.schedule || r.schedule.bulk_phase == null) return;
+  const rerender = ()=> renderDetail(main);
+  const input = main.querySelector('#doughTemp');
+  if(!input) return;
+  const toF = v=> prefs.tempUnit === 'C' ? v * 9 / 5 + 32 : v;
+  const set = v=>{ if(!isNaN(v)){ prefs.doughTempF = Math.round(toF(v) * 10) / 10; savePrefs(); rerender(); } };
+  input.addEventListener('change', ()=> set(parseFloat(input.value)));
+  const step = prefs.tempUnit === 'C' ? 0.5 : 1;
+  main.querySelector('#dtMinus').addEventListener('click', ()=> set(parseFloat(input.value) - step));
+  main.querySelector('#dtPlus').addEventListener('click', ()=> set(parseFloat(input.value) + step));
+  main.querySelectorAll('[data-tunit]').forEach(b=> b.addEventListener('click', ()=>{ prefs.tempUnit = b.dataset.tunit; savePrefs(); rerender(); }));
+  const toPlan = main.querySelector('#bulkToPlan');
+  if(toPlan) toPlan.addEventListener('click', ()=>{
+    const est = bulkEstimate(prefs.doughTempF != null ? prefs.doughTempF : 78);
+    const mid = Math.round((est.lo + est.hi) / 2 * 4) / 4;
+    const st = planState[r.id] || (planState[r.id] = { open:false, mode:'ready', when:null, overrides:{} });
+    st.overrides[r.schedule.bulk_phase] = Math.round(mid * 60);
+    st.open = true;
+    rerender();
+    showToast(`Bulk set to ${fmtHours(mid)} in the timing plan`);
+  });
+}
+
 function scaleAmount(amount, unit, factor){
   if(amount === undefined || amount === null) return null;
   const val = amount * factor;
@@ -2390,6 +2503,7 @@ function renderDetail(main){
   }
 
   html += renderPlanner(r);
+  html += renderBulkEstimator(r, factor);
 
   if(r.guide && r.guide.type === 'steak_thickness_doneness'){
     html += renderSteakGuide(r.guide, r.id);
@@ -2561,6 +2675,7 @@ function renderDetail(main){
   if(clearBtn) clearBtn.addEventListener('click', clearChecksHandler);
   wireSteakGuideEvents(main, r);
   wirePlanner(main, r);
+  wireBulkEstimator(main, r);
   document.getElementById('deleteBtn').addEventListener('click', async ()=>{
     if(isOffline){ showToast("You're offline — can't delete right now"); return; }
     if(confirm(`Delete "${r.title}"? You can bring it back later from "Recently deleted".`)){
