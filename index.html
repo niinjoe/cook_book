@@ -542,12 +542,37 @@
   .hist-item .meta{ flex:1; font-size:13px; }
   .hist-item .meta small{ display:block; color:var(--ink-soft); font-size:11.5px; margin-top:2px; }
 
+  /* ---------- Bake-time planner ---------- */
+  .plan-closed{ margin:4px 0 18px; }
+  .plan-box{ border:1px solid var(--line); background:var(--paper); border-radius:var(--radius); padding:14px 16px; margin:4px 0 20px; }
+  .plan-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .plan-controls{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  .plan-controls input[type=datetime-local]{ font-family:'Inter',sans-serif; font-size:13.5px; padding:6px 8px; border:1px solid var(--line); border-radius:var(--radius); background:var(--field); color:var(--ink); }
+  .plan-summary{ display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--ink-soft); margin-bottom:8px; }
+  .plan-summary b{ color:var(--ink); }
+  .plan-warn{ font-size:12.5px; color:var(--rust-deep); background:var(--accent-soft); padding:7px 10px; border-radius:var(--radius); margin-bottom:8px; }
+  .plan-table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  .plan-table td{ padding:8px 6px; border-top:1px solid var(--line); vertical-align:top; }
+  .plan-at{ font-family:'IBM Plex Mono',monospace; font-size:12px; white-space:nowrap; color:var(--rust-deep); font-weight:600; width:1%; }
+  .plan-what small{ display:block; color:var(--ink-soft); font-size:11.5px; margin-top:2px; }
+  .plan-dur{ white-space:nowrap; width:1%; text-align:right; }
+  .plan-dur input{ width:58px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; padding:3px 5px; border:1px solid var(--line); border-radius:var(--radius); background:var(--field); color:var(--ink); text-align:right; }
+  .plan-dur span{ font-size:11px; color:var(--ink-soft); margin-left:3px; }
+  .plan-table tr.night .plan-at{ color:var(--danger); }
+  .plan-table tr.past{ opacity:0.45; }
+  .plan-foot{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  .plan-note{ font-size:11.5px; color:var(--ink-soft); flex:1; min-width:200px; }
+  @media (max-width: 520px){
+    .plan-table td{ padding:7px 3px; }
+    .plan-at{ white-space:normal; width:auto; min-width:70px; }
+  }
+
   /* ---------- Print / Save-as-PDF ---------- */
   @media print{
     @page{ margin: 0.6in; }
     body{ background:#fff; }
     .login-screen, .sidebar, .back-btn, .detail-row-actions, .toast, .modal-overlay,
-    .pill-row, .stepper button, #signOutBtn, .fav-btn, .check-hint, .offline-bar, .ing-tools, #timerTray, .cook, .log-del{ display:none !important; }
+    .pill-row, .stepper button, #signOutBtn, .fav-btn, .check-hint, .offline-bar, .ing-tools, #timerTray, .cook, .log-del, .plan-closed, .plan-box{ display:none !important; }
     .timer-chip{ background:none !important; padding:0 !important; color:inherit !important; }
     .ingredient-list li.done, .steps-list li.done{ opacity:1 !important; text-decoration:none !important; }
     .ingredient-list li.done > span:first-child{ text-decoration:none !important; }
@@ -634,6 +659,7 @@ function dbRowToRecipe(row){
     complete: row.complete,
     favorite: !!row.favorite,
     photoPath: row.photo_path || null,
+    schedule: row.schedule || null,
     activeTime: row.active_time || '',
     totalTime: row.total_time || '',
     createdAt: row.created_at || row.updated_at || null,
@@ -660,6 +686,7 @@ function recipeToDbRow(r){
     complete: r.complete,
     favorite: !!r.favorite,
     photo_path: r.photoPath || null,
+    schedule: r.schedule || null,
     active_time: r.activeTime || null,
     total_time: r.totalTime || null,
     updated_at: new Date().toISOString()
@@ -1731,7 +1758,7 @@ async function removePhoto(r){
 }
 
 /* ===================== Edit history, undo and recently deleted ===================== */
-const HISTORY_FIELDS = { title:'title', subtitle:'subtitle', category:'category', notes:'notes', ingredients:'ingredients', steps:'steps', tips:'tips', base_yield:'yield', yield_unit:'yield unit', tags:'tags', nutrition:'nutrition', guide:'scaling guide', size_scaling:'size scaling', active_time:'active time', total_time:'total time' };
+const HISTORY_FIELDS = { title:'title', subtitle:'subtitle', category:'category', notes:'notes', ingredients:'ingredients', steps:'steps', tips:'tips', base_yield:'yield', yield_unit:'yield unit', tags:'tags', nutrition:'nutrition', guide:'scaling guide', size_scaling:'size scaling', active_time:'active time', total_time:'total time', schedule:'timing plan' };
 function historyDiff(data, r){
   if(!r) return null;
   const cur = recipeToDbRow(r);
@@ -1839,6 +1866,214 @@ function duplicateRecipe(r){
   openForm(copy, { asNew: true });
 }
 
+/* ===================== Grams → cups & spoons ===================== */
+// Grams per US cup for common ingredients, matched by name (most specific first). Used when a recipe
+// doesn't store its own cup measure. Anything not listed falls back to ounces/pounds.
+const CUP_GRAMS = [
+  [/peanut butter/, 258], [/buttermilk/, 242], [/cream cheese/, 232], [/sour cream/, 230],
+  [/heavy cream|whipping cream|\bcream\b/, 238], [/greek yogurt|yogurt|labneh/, 245],
+  [/condensed milk/, 306], [/evaporated milk|coconut milk/, 245], [/milk/, 242],
+  [/butter/, 227], [/olive oil/, 216], [/\boil\b/, 218], [/mayonnaise|\bmayo\b/, 220],
+  [/brown sugar/, 213], [/powdered sugar|icing sugar|confectioners/, 120], [/sugar/, 200],
+  [/honey/, 340], [/maple|syrup/, 322], [/molasses/, 337],
+  [/baking powder/, 192], [/baking soda|bicarbonate/, 230], [/cornstarch|corn starch/, 128],
+  [/cocoa/, 85], [/vital wheat gluten/, 144], [/rye flour/, 102], [/flour|masarepa/, 125],
+  [/sourdough starter|\bstarter\b|levain|discard/, 240],
+  [/salt/, 288], [/yeast/, 150], [/vanilla/, 208],
+  [/cinnamon|nutmeg|ginger|cloves|allspice|spice|paprika|cumin|oregano|garlic powder|onion powder|black pepper|chili flakes/, 125],
+  [/whisky|whiskey|\brum\b|wine|liquor|bourbon/, 230], [/vinegar/, 239], [/juice/, 240], [/water/, 237],
+  [/rolled oats|\boats\b/, 90], [/pecans|walnuts|almonds|\bnuts\b/, 115], [/chocolate chips/, 170], [/chocolate/, 170],
+  [/raisins|\bdates\b/, 150], [/shredded coconut|coconut flakes/, 85], [/sesame|poppy seeds/, 144],
+  [/parmesan/, 100], [/shredded cheese|mozzarella|cheddar/, 113], [/\brice\b/, 185],
+  [/carrot/, 110], [/onion/, 160], [/tomato sauce|pizza sauce|crushed tomato|tomato puree|marinara/, 245], [/tomato/, 180],
+  [/cilantro|parsley/, 30], [/jam|jelly|preserves/, 320]
+];
+const EGG_GRAMS = [[/yolk/, 18], [/white/, 33], [/\beggs?\b/, 50]];
+const FRACTIONS = [[0, ''], [1/4, '¼'], [1/3, '⅓'], [1/2, '½'], [2/3, '⅔'], [3/4, '¾'], [1, '']];
+function fracText(x, step){
+  // Whole number plus a kitchen fraction, e.g. 1.5 -> "1½", 0.25 -> "¼"
+  const whole = Math.floor(x + 1e-9);
+  let rem = x - whole, best = FRACTIONS[0], bestD = 9;
+  FRACTIONS.forEach(f=>{ if(step === 'quarters' && (f[0] === 1/3 || f[0] === 2/3)) return; const d = Math.abs(rem - f[0]); if(d < bestD){ bestD = d; best = f; } });
+  const w = whole + (best[0] === 1 ? 1 : 0);
+  const fr = best[0] === 1 ? '' : best[1];
+  return (w ? String(w) : '') + fr || '0';
+}
+function formatVolumeCups(cups){
+  const tsp = cups * 48;
+  if(tsp < 0.2) return 'a pinch';
+  if(cups < 0.23){
+    if(tsp < 2.9) return `${fracText(Math.round(tsp * 4) / 4, 'quarters')} tsp`;
+    let tb = Math.floor(tsp / 3 + 1e-9);
+    let rem = Math.round((tsp - tb * 3) * 2) / 2;
+    if(rem >= 3){ tb += 1; rem = 0; }
+    return `${tb} tbsp${rem ? ` + ${fracText(rem, 'quarters')} tsp` : ''}`;
+  }
+  const txt = fracText(cups);
+  return `${txt} cup${cups >= 1.1 ? 's' : ''}`;
+}
+function formatWeightUS(grams){
+  const oz = grams / 28.3495;
+  if(Math.round(oz * 2) / 2 < 16) return `${fracText(Math.round(oz * 2) / 2, 'quarters')} oz`;
+  return `${formatNum(Math.round(oz / 16 * 4) / 4)} lb`;
+}
+// Returns a US-style measure for a scaled amount, or null if it should stay as is (counts, spoons already).
+function toUSMeasure(name, amount, unit){
+  if(amount == null || !(amount > 0)) return null;
+  const n = normalize(name);
+  let grams = null;
+  if(unit === 'g') grams = amount;
+  else if(unit === 'kg') grams = amount * 1000;
+  else if(unit === 'ml' || unit === 'l'){
+    return formatVolumeCups((unit === 'l' ? amount * 1000 : amount) / 236.6);
+  } else return null;
+  for(const [re, g] of EGG_GRAMS){
+    if(re.test(n) && !/eggplant|nog/.test(n)){
+      const count = Math.round(grams / g * 2) / 2;
+      return `≈ ${fracText(count, 'quarters')} large ${/yolk/.test(n) ? 'yolk' : /white/.test(n) ? 'white' : 'egg'}${count > 1 ? 's' : ''}`;
+    }
+  }
+  for(const [re, perCup] of CUP_GRAMS){
+    if(re.test(n)) return formatVolumeCups(grams / perCup);
+  }
+  return formatWeightUS(grams);
+}
+
+/* ===================== Bake-time planner ===================== */
+let planState = {};   // recipe id -> { open, mode: 'ready' | 'start', when (ms), overrides: { phaseIndex: minutes } }
+function fmtMinutes(min){
+  min = Math.round(min);
+  if(min < 60) return `${min} min`;
+  const h = Math.floor(min / 60), m = min % 60;
+  if(h >= 24 && !m && h % 24 === 0) return `${h / 24} day${h === 24 ? '' : 's'}`;
+  return `${h} hr${h === 1 ? '' : 's'}${m ? ` ${m} min` : ''}`;
+}
+function toLocalInput(ms){
+  const d = new Date(ms);
+  const p = n=> String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function fmtPlanTime(ms, withDate){
+  const d = new Date(ms);
+  const opts = withDate ? { weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' } : { weekday:'short', hour:'numeric', minute:'2-digit' };
+  return d.toLocaleString([], opts);
+}
+// Default "ready by": the next 6 pm that leaves enough time, so the plan starts from now or later.
+function defaultReadyTime(totalMin){
+  const earliest = Date.now() + totalMin * 60000 + 15 * 60000;
+  const d = new Date(); d.setHours(18, 0, 0, 0);
+  while(d.getTime() < earliest) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+function planPhases(r){
+  const st = planState[r.id];
+  return (r.schedule.phases || []).map((p, i)=> Object.assign({}, p, { min: (st && st.overrides[i] != null) ? st.overrides[i] : p.min }));
+}
+function computePlan(r){
+  const st = planState[r.id];
+  const phases = planPhases(r);
+  const total = phases.reduce((s, p)=> s + p.min, 0);
+  if(st.when == null) st.when = st.mode === 'ready' ? defaultReadyTime(total) : Date.now();
+  const start = st.mode === 'ready' ? st.when - total * 60000 : st.when;
+  let t = start;
+  const rows = phases.map(p=>{ const row = Object.assign({}, p, { at: t }); t += p.min * 60000; return row; });
+  return { phases: rows, total, start, end: t };
+}
+function isNight(ms){ const h = new Date(ms).getHours(); return h >= 23 || h < 6; }
+function renderPlanner(r){
+  if(!r.schedule || !r.schedule.phases || !r.schedule.phases.length) return '';
+  const st = planState[r.id] || (planState[r.id] = { open:false, mode:'ready', when:null, overrides:{} });
+  const totalBase = planPhases(r).reduce((s, p)=> s + p.min, 0);
+  if(!st.open){
+    return `<div class="plan-closed"><button class="icon-btn" id="planOpen">🕒 Plan the timing · about ${escapeHtml(fmtMinutes(totalBase))} start to finish</button></div>`;
+  }
+  const plan = computePlan(r);
+  const spansDays = new Date(plan.start).toDateString() !== new Date(plan.end).toDateString();
+  const longSpan = plan.end - plan.start > 6 * 86400000;
+  const nights = plan.phases.filter(p=> isNight(p.at)).length;
+  const now = Date.now();
+  return `<div class="plan-box">
+    <div class="plan-head">
+      <h3 class="section-h" style="margin:0; border:none;">Plan the timing</h3>
+      <button class="link-btn" id="planClose">Hide</button>
+    </div>
+    <div class="plan-controls">
+      <span class="seg"><button class="${st.mode==='ready'?'on':''}" data-plan-mode="ready">Ready by</button><button class="${st.mode==='start'?'on':''}" data-plan-mode="start">Start at</button></span>
+      <input type="datetime-local" id="planWhen" value="${toLocalInput(st.when)}">
+      ${st.mode === 'start' ? `<button class="link-btn" id="planNow">Now</button>` : ''}
+    </div>
+    <div class="plan-summary">
+      <span><b>Start</b> ${escapeHtml(fmtPlanTime(plan.start, longSpan || spansDays))}</span>
+      <span><b>Ready</b> ${escapeHtml(fmtPlanTime(plan.end, longSpan || spansDays))}</span>
+      <span>${escapeHtml(fmtMinutes(plan.total))} in total</span>
+    </div>
+    ${plan.start < now - 60000 ? `<div class="plan-warn">This plan would have started in the past. Pick a later time${st.mode === 'ready' ? ' to be ready by' : ''}.</div>` : ''}
+    ${nights ? `<div class="plan-warn">🌙 ${nights} step${nights === 1 ? ' lands' : 's land'} between 11 pm and 6 am. Try another time, or lengthen a fridge step (most of them have room).</div>` : ''}
+    <table class="plan-table">
+      ${plan.phases.map((p, i)=>`
+        <tr class="${isNight(p.at) ? 'night' : ''} ${p.at + p.min * 60000 < now ? 'past' : ''}">
+          <td class="plan-at">${escapeHtml(fmtPlanTime(p.at, longSpan))}${isNight(p.at) ? ' 🌙' : ''}</td>
+          <td class="plan-what">${escapeHtml(p.label)}<small>${escapeHtml(p.range || '')}</small></td>
+          <td class="plan-dur"><input type="number" min="0" step="0.25" data-plan-i="${i}" value="${Math.round(p.min / 60 * 100) / 100}" aria-label="Hours for ${escapeAttr(p.label)}"><span>hrs</span></td>
+        </tr>`).join('')}
+    </table>
+    <div class="plan-foot">
+      <button class="icon-btn" id="planIcs">Add to calendar</button>
+      ${Object.keys(st.overrides).length ? `<button class="link-btn" id="planReset">Reset durations</button>` : ''}
+      <span class="plan-note">Times are typical; go by how the dough looks. Change any step's hours to match your kitchen.</span>
+    </div>
+  </div>`;
+}
+function wirePlanner(main, r){
+  const st = planState[r.id];
+  if(!st) return;
+  const rerender = ()=> renderDetail(main);
+  const on = (sel, ev, fn)=>{ const el = main.querySelector(sel); if(el) el.addEventListener(ev, fn); };
+  on('#planOpen', 'click', ()=>{ st.open = true; rerender(); });
+  on('#planClose', 'click', ()=>{ st.open = false; rerender(); });
+  main.querySelectorAll('[data-plan-mode]').forEach(b=> b.addEventListener('click', ()=>{
+    if(st.mode === b.dataset.planMode) return;
+    const plan = computePlan(r);
+    st.mode = b.dataset.planMode;
+    st.when = st.mode === 'ready' ? plan.end : plan.start;   // keep the same plan, just anchor it the other way
+    rerender();
+  }));
+  on('#planWhen', 'change', e=>{ const v = Date.parse(e.target.value); if(!isNaN(v)){ st.when = v; rerender(); } });
+  on('#planNow', 'click', ()=>{ st.when = Date.now(); rerender(); });
+  on('#planReset', 'click', ()=>{ st.overrides = {}; rerender(); });
+  main.querySelectorAll('[data-plan-i]').forEach(inp=> inp.addEventListener('change', ()=>{
+    const hrs = parseFloat(inp.value);
+    if(hrs >= 0){ st.overrides[+inp.dataset.planI] = Math.round(hrs * 60); rerender(); }
+  }));
+  on('#planIcs', 'click', ()=> downloadPlanIcs(r));
+}
+function downloadPlanIcs(r){
+  const plan = computePlan(r);
+  const stamp = ms=> new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const esc = s=> String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Recipe Box//Planner//EN', 'CALSCALE:GREGORIAN'];
+  plan.phases.forEach((p, i)=>{
+    lines.push('BEGIN:VEVENT',
+      `UID:${r.id}-${plan.start}-${i}@recipe-box`,
+      `DTSTAMP:${stamp(Date.now())}`,
+      `DTSTART:${stamp(p.at)}`,
+      `DTEND:${stamp(p.at + Math.max(5, p.min) * 60000)}`,
+      `SUMMARY:${esc(`${r.title}: ${p.label}`)}`,
+      `DESCRIPTION:${esc(`${p.range || ''}\nStep ${i + 1} of ${plan.phases.length}`)}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(p.label)}`, 'TRIGGER:PT0M', 'END:VALARM',
+      'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = r.title.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') + '-plan.ics';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  showToast('Calendar file downloaded — open it to add the steps with reminders');
+}
+
 function scaleAmount(amount, unit, factor){
   if(amount === undefined || amount === null) return null;
   const val = amount * factor;
@@ -1853,6 +2088,11 @@ function scaleAmount(amount, unit, factor){
 }
 function formatAmountUnit(amount, unit){
   if(amount === null) return '';
+  if(unit === 'cup' || unit === 'tbsp' || unit === 'tsp'){
+    // kitchen fractions for spoon and cup measures: 0.75 cup -> ¾ cup
+    const t = fracText(amount, 'quarters');
+    return `${t} ${unit === 'cup' && amount >= 1.1 ? 'cups' : unit}`;
+  }
   const n = formatNum(amount);
   if(!unit) return n;
   return `${n} ${unit}`;
@@ -2149,15 +2389,17 @@ function renderDetail(main){
       </div>`;
   }
 
+  html += renderPlanner(r);
+
   if(r.guide && r.guide.type === 'steak_thickness_doneness'){
     html += renderSteakGuide(r.guide, r.id);
   }
 
   if(r.ingredients && r.ingredients.length){
     html += `<h3 class="section-h">Ingredients</h3>`;
-    const hasAlt = r.ingredients.some(i=> i.altAmount !== undefined && i.altAmount !== null);
+    const hasAlt = r.ingredients.some(i=> (i.altAmount !== undefined && i.altAmount !== null) || ['g','kg','ml','l'].includes(i.unit));
     html += `<div class="ing-tools">
-      ${hasAlt ? `<span class="seg" title="Show cup and spoon measures where available"><button class="${prefs.units!=='us'?'on':''}" data-units="metric">Grams</button><button class="${prefs.units==='us'?'on':''}" data-units="us">Cups</button></span>` : ''}
+      ${hasAlt ? `<span class="seg" title="Show cups, spoons and ounces (approximate conversions from the gram weights)"><button class="${prefs.units!=='us'?'on':''}" data-units="metric">Grams</button><button class="${prefs.units==='us'?'on':''}" data-units="us">Cups &amp; spoons</button></span>` : ''}
       ${!cake && r.baseYield > 0 ? `<button class="link-btn" id="scaleHaveBtn">Scale to what I have</button>` : ''}
     </div>`;
     html += `<div class="check-hint"><span>Tap ingredients and steps to check them off. Tap a ⏱ time to start a timer.</span>${checks.size ? `<button id="clearChecks">Clear checks</button>` : ''}</div>`;
@@ -2182,13 +2424,16 @@ function renderDetail(main){
         const amtStr = formatAmountUnit(scaled, ing.unit);
         let altStr = '';
         let mainStr = amtStr;
+        let storedAlt = '';
         if(ing.altAmount !== undefined && ing.altAmount !== null){
-          const scaledAlt = scaleAmount(ing.altAmount, ing.altUnit, ingFactor);
-          const altFormatted = formatAmountUnit(scaledAlt, ing.altUnit);
-          if(altFormatted){
-            if(prefs.units === 'us'){ mainStr = altFormatted; altStr = amtStr; }   // cups first, grams underneath
-            else altStr = `≈ ${altFormatted}`;
-          }
+          storedAlt = formatAmountUnit(scaleAmount(ing.altAmount, ing.altUnit, ingFactor), ing.altUnit);
+        }
+        if(prefs.units === 'us'){
+          // A cup measure saved with the recipe wins; otherwise convert from the weight.
+          const us = storedAlt || toUSMeasure(ing.name, ing.amount != null ? ing.amount * ingFactor : null, ing.unit);
+          if(us){ mainStr = us; altStr = amtStr; }   // cups/spoons first, grams underneath
+        } else if(storedAlt){
+          altStr = `≈ ${storedAlt}`;
         }
         detailIngredients.push({ name: ing.name, amount: scaled, unit: ing.unit || '', rawAmount: (ing.amount != null ? ing.amount * ingFactor : 0) });
         const ck = 'i' + r.ingredients.indexOf(ing);
@@ -2315,6 +2560,7 @@ function renderDetail(main){
   const clearBtn = document.getElementById('clearChecks');
   if(clearBtn) clearBtn.addEventListener('click', clearChecksHandler);
   wireSteakGuideEvents(main, r);
+  wirePlanner(main, r);
   document.getElementById('deleteBtn').addEventListener('click', async ()=>{
     if(isOffline){ showToast("You're offline — can't delete right now"); return; }
     if(confirm(`Delete "${r.title}"? You can bring it back later from "Recently deleted".`)){
@@ -2550,6 +2796,7 @@ function openForm(recipe, opts){
       sizeScaling: r.sizeScaling || null,
       favorite: !!r.favorite,
       photoPath: r.photoPath || null,
+      schedule: r.schedule || null,
       activeTime: overlay.querySelector('#f_active').value.trim(),
       totalTime: overlay.querySelector('#f_total').value.trim(),
       complete: (ingredients.length>0 || steps.length>0)
