@@ -1,5 +1,5 @@
 // Bump this name whenever the list below changes, so phones drop the old cache.
-const CACHE = 'recipe-box-v3';
+const CACHE = 'recipe-box-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './supabase.js', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './favicon-32.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
