@@ -1,0 +1,67 @@
+# Weekly backup of The Recipe Box database into the "backups" branch of this repo.
+# It runs every Sunday and can also be started by hand from the Actions tab ("Run workflow").
+# The backups branch is separate from main, so GitHub Pages never publishes these files on the website.
+name: Weekly recipe backup
+
+on:
+  schedule:
+    - cron: '17 9 * * 0'   # Sundays 09:17 UTC (5:17 am Puerto Rico)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Export recipes from Supabase
+        env:
+          SUPABASE_URL: https://ivgmlnzzhdxoofozwgla.supabase.co
+          # Same public key the app itself uses; the export only works with the secret token below.
+          SUPABASE_KEY: sb_publishable_rK8MILwS79PqqgzNN1MACw_-kZZDvYQ
+          BACKUP_TOKEN: ${{ secrets.RECIPE_BACKUP_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_TOKEN}" ]; then echo "The RECIPE_BACKUP_TOKEN secret is missing"; exit 1; fi
+          jq -n --arg t "$BACKUP_TOKEN" '{backup_token: $t}' > "$RUNNER_TEMP/body.json"
+          curl -sS --fail-with-body -X POST "$SUPABASE_URL/rest/v1/rpc/export_recipe_backup" \
+            -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY" \
+            -H "Content-Type: application/json" --data @"$RUNNER_TEMP/body.json" \
+            -o "$RUNNER_TEMP/export.json"
+          # Refuse to save an empty or broken export over a good backup
+          jq -e '(.recipes | type == "array") and (.recipes | length > 0)' "$RUNNER_TEMP/export.json" > /dev/null
+          echo "Exported $(jq '.recipes | length' "$RUNNER_TEMP/export.json") recipes"
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Save to the backups branch
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin backups > /dev/null; then
+            git checkout backups
+          else
+            git checkout --orphan backups
+            git rm -rf --quiet . || true
+          fi
+          jq -S '.recipes' "$RUNNER_TEMP/export.json" > recipes.json
+          jq -S '.cook_log' "$RUNNER_TEMP/export.json" > cook_log.json
+          cat > README.md <<'MD'
+          # Recipe Box backups
+
+          Weekly export of the Supabase `recipes` and `cook_log` tables, written by
+          `.github/workflows/backup-recipes.yml` on the main branch. Every week that something
+          changed is a commit here, so older versions are in this branch's history.
+          To restore, use "Import backup" in the app with `recipes.json`.
+          MD
+          sed -i 's/^          //' README.md
+          git add recipes.json cook_log.json README.md
+          if git diff --cached --quiet; then
+            echo "No changes since the last backup"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Recipe backup $(date -u +%Y-%m-%d)"
+          git push origin backups
