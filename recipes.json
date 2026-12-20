@@ -117,6 +117,7 @@
       },
       "servingDescription": "per roll (1/8 batch)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Feed the starter: the night before (or 4-8 hrs ahead), feed your sourdough starter so it's active and at peak — doubled, domed, and floating in water — by the time you're ready to mix.",
@@ -212,6 +213,7 @@
     "ingredients": [],
     "notes": "Pick your steak's thickness and target doneness below to get an approximate cook time for two methods: a straightforward high-heat pan or grill sear, and reverse sear (low oven first, hard sear to finish). These are starting points, not guarantees — steak thickness, cut, bone-in vs. boneless, and your stove's actual heat all shift the numbers. An instant-read thermometer is the only way to know for sure.",
     "nutrition": null,
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Pull the steak out of the fridge 30-45 minutes before cooking so it's closer to room temp — this helps it cook more evenly.",
@@ -317,6 +319,7 @@
       },
       "servingDescription": "per serving (1/2 batch)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "After searing your steak, remove it to rest. In the same pan, lower the heat to medium and add a pat of butter.",
@@ -469,6 +472,7 @@
       },
       "servingDescription": "per portion"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Toss the apple slices with lemon juice, brown sugar, cornstarch, cinnamon, nutmeg, and salt until evenly coated.",
@@ -532,6 +536,7 @@
       },
       "servingDescription": "per tbsp"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Pour the balsamic vinegar into a small saucepan (avoid reactive aluminum — stainless steel is fine).",
@@ -632,6 +637,7 @@
       },
       "servingDescription": "per tbsp"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Add the balsamic vinegar, Dijon mustard, honey, garlic (if using), salt, and pepper to a jar or bowl.",
@@ -797,6 +803,7 @@
       },
       "servingDescription": "per slice (1/10 loaf)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Preheat oven to 175°C (350°F). Grease a 9×5\" loaf pan or line with parchment.",
@@ -917,6 +924,7 @@
       },
       "servingDescription": "per serving"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Mash the bananas in a large bowl until mostly smooth — a few small lumps add texture.",
@@ -1045,6 +1053,40 @@
       },
       "servingDescription": "per bun, plain (unfilled)"
     },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Activate the yeast",
+          "min": 5,
+          "range": "5 min"
+        },
+        {
+          "label": "Mix and knead",
+          "min": 15,
+          "range": "8-10 min knead"
+        },
+        {
+          "label": "Rise",
+          "min": 75,
+          "range": "60-90 min"
+        },
+        {
+          "label": "Shape",
+          "min": 30,
+          "range": "~30 min"
+        },
+        {
+          "label": "Rest",
+          "min": 35,
+          "range": "30-40 min"
+        },
+        {
+          "label": "Steam",
+          "min": 30,
+          "range": "10-12 min per batch + 5 min rest"
+        }
+      ]
+    },
     "size_scaling": null,
     "steps": [
       "Bloom the yeast: in a large bowl, stir the warm milk, sugar, and yeast together and let it sit 5 minutes, until foamy. If it does not foam, the yeast is dead or the milk was too hot or too cold, so start over.",
@@ -1134,6 +1176,7 @@
       },
       "servingDescription": "per serving (whole recipe)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Toast the bread to your desired crispiness.",
@@ -1259,6 +1302,55 @@
         "protein_g": 12.6
       },
       "servingDescription": "per bun (1/8 batch)"
+    },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Proof the yeast",
+          "min": 8,
+          "range": "5-10 min"
+        },
+        {
+          "label": "Mix and knead",
+          "min": 12,
+          "range": "8-10 min"
+        },
+        {
+          "label": "Knead in the butter",
+          "min": 15,
+          "range": "~15 min"
+        },
+        {
+          "label": "Chill the dough",
+          "min": 120,
+          "range": "2 hrs or overnight"
+        },
+        {
+          "label": "Divide and shape",
+          "min": 25,
+          "range": "~25 min"
+        },
+        {
+          "label": "Proof",
+          "min": 105,
+          "range": "1.5-2 hrs"
+        },
+        {
+          "label": "Egg wash (preheat oven)",
+          "min": 10,
+          "range": "5-10 min"
+        },
+        {
+          "label": "Bake",
+          "min": 17,
+          "range": "15-18 min"
+        },
+        {
+          "label": "Cool",
+          "min": 20,
+          "range": "20+ min"
+        }
+      ]
     },
     "size_scaling": null,
     "steps": [
@@ -1406,6 +1498,50 @@
         "protein_g": 9.0
       },
       "servingDescription": "per bun (1/8 batch)"
+    },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Proof the yeast",
+          "min": 8,
+          "range": "5-10 min"
+        },
+        {
+          "label": "Mix and knead",
+          "min": 15,
+          "range": "8-10 min knead"
+        },
+        {
+          "label": "First rise",
+          "min": 75,
+          "range": "1-1.5 hrs"
+        },
+        {
+          "label": "Divide and shape",
+          "min": 20,
+          "range": "~20 min"
+        },
+        {
+          "label": "Proof",
+          "min": 50,
+          "range": "45-60 min"
+        },
+        {
+          "label": "Egg wash (preheat oven)",
+          "min": 10,
+          "range": "~10 min"
+        },
+        {
+          "label": "Bake",
+          "min": 17,
+          "range": "15-18 min"
+        },
+        {
+          "label": "Cool",
+          "min": 20,
+          "range": "20+ min"
+        }
+      ]
     },
     "size_scaling": null,
     "steps": [
@@ -1705,6 +1841,7 @@
       },
       "servingDescription": "per slice (1/16 of the base 3-layer 8 in cake)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Preheat the oven to 350°F (175°C). Grease {yield} round pans ({diameter} in wide, 2 in deep), line the bottoms with parchment, then grease the parchment and dust the pans with flour. If the pans will not all fit on one rack, use the upper-middle and lower-middle positions.",
@@ -1849,6 +1986,35 @@
         "protein_g": 8.2
       },
       "servingDescription": "per slice (1/10 flan)"
+    },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Make the caramel",
+          "min": 15,
+          "range": "~15 min"
+        },
+        {
+          "label": "Make the custard",
+          "min": 20,
+          "range": "~20 min"
+        },
+        {
+          "label": "Water-bath bake",
+          "min": 68,
+          "range": "60-75 min"
+        },
+        {
+          "label": "Cool at room temp",
+          "min": 60,
+          "range": "1 hr"
+        },
+        {
+          "label": "Chill",
+          "min": 480,
+          "range": "6+ hrs, overnight best"
+        }
+      ]
     },
     "size_scaling": null,
     "steps": [
@@ -2006,6 +2172,40 @@
       },
       "servingDescription": "per slice (1/12 cheesecake)"
     },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Bake and cool the crust",
+          "min": 40,
+          "range": "10 min bake + cooling"
+        },
+        {
+          "label": "Make the filling",
+          "min": 30,
+          "range": "~30 min"
+        },
+        {
+          "label": "Water-bath bake",
+          "min": 70,
+          "range": "65-75 min"
+        },
+        {
+          "label": "Rest in the oven, door cracked",
+          "min": 60,
+          "range": "1 hr"
+        },
+        {
+          "label": "Cool on the counter",
+          "min": 60,
+          "range": "1 hr"
+        },
+        {
+          "label": "Chill",
+          "min": 720,
+          "range": "overnight, 12+ hrs"
+        }
+      ]
+    },
     "size_scaling": null,
     "steps": [
       "Line the bottom of a 9\" springform with parchment. Wrap the outside heavily in foil for the water bath.",
@@ -2114,6 +2314,7 @@
       },
       "servingDescription": "per 2 tbsp (about 34 g, 1/8 of the batch)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Wash the parsley and oregano and dry them completely, using a salad spinner and then patting with a clean towel. Wet herbs make a watery, dull sauce.",
@@ -2299,6 +2500,7 @@
       },
       "servingDescription": "per slice (1/14 cake)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Preheat the oven to 350°F (175°C). Grease and flour three 8\" round cake pans (or two 9\" pans — see tips), and line the bottoms with parchment.",
@@ -2321,6 +2523,101 @@
     "total_time": "~2.5 hrs",
     "updated_at": "2026-09-19T13:01:41.923211+00:00",
     "yield_unit": "servings (3-layer 8\" cake)"
+  },
+  {
+    "active_time": "5 min",
+    "base_yield": 1,
+    "category": "Coffee",
+    "complete": true,
+    "created_at": "2026-12-16T22:26:51.638893+00:00",
+    "favorite": false,
+    "guide": null,
+    "id": "r_christmas_mocha",
+    "ingredients": [
+      {
+        "altAmount": 2,
+        "altUnit": "tsp",
+        "amount": 4,
+        "name": "Cacao powder, unsweetened",
+        "note": "or unsweetened cocoa",
+        "unit": "g"
+      },
+      {
+        "altAmount": 2,
+        "altUnit": "tsp",
+        "amount": 13,
+        "name": "Maple syrup",
+        "note": "",
+        "unit": "g"
+      },
+      {
+        "altAmount": 0.125,
+        "altUnit": "tsp",
+        "amount": 0.5,
+        "name": "Ground cinnamon",
+        "note": "",
+        "unit": "g"
+      },
+      {
+        "altAmount": 0.125,
+        "altUnit": "tsp",
+        "amount": 0.5,
+        "name": "Ground nutmeg",
+        "note": "",
+        "unit": "g"
+      },
+      {
+        "altAmount": 1,
+        "altUnit": "tbsp",
+        "amount": 15,
+        "name": "Warm water",
+        "note": "a splash",
+        "unit": "g"
+      },
+      {
+        "amount": 36,
+        "name": "Espresso",
+        "note": "a double shot",
+        "unit": "g"
+      },
+      {
+        "altAmount": 0.75,
+        "altUnit": "cup",
+        "amount": 180,
+        "name": "Milk",
+        "note": "steamed; amount is a suggestion, see tips",
+        "unit": "g"
+      }
+    ],
+    "notes": "A cozy holiday mocha: unsweetened cacao and a little maple syrup make the chocolate base, and a pinch each of cinnamon and nutmeg makes it taste like Christmas. Blooming the cacao and spices in a splash of warm water first keeps the drink smooth instead of gritty. Recipe from @baristainpajamas.",
+    "nutrition": {
+      "note": "Estimated from standard ingredient data, made with whole milk. Oat or other milks change the numbers.",
+      "perServing": {
+        "carbs_g": 18.3,
+        "fat_g": 6.7,
+        "kcal": 157,
+        "protein_g": 6.6
+      },
+      "servingDescription": "per drink"
+    },
+    "schedule": null,
+    "size_scaling": null,
+    "steps": [
+      "In your mug, stir the cacao powder, maple syrup, cinnamon and nutmeg with a splash of warm water until it forms a smooth, lump-free paste.",
+      "Pull a double shot of espresso straight into the mug and stir it into the chocolate paste.",
+      "Steam the milk until it is hot and has a little foam, then pour it in.",
+      "Give it a final stir and dust a pinch of cinnamon on top if you like."
+    ],
+    "subtitle": "Cacao, maple, cinnamon and nutmeg with a double shot",
+    "tags": [
+      "VEGETARIAN",
+      "GLUTEN-FREE"
+    ],
+    "tips": "Milk amount: the original says only \"steamed milk\". 180 g (about 6 oz) fills a 10-12 oz mug; use more for a milder drink, less for a stronger one. No espresso machine? Use about 60 g of strong moka pot coffee in place of the double shot. Nutmeg is strong, so start with a small pinch if you are not sure you like it. Iced version: mix the paste with the hot espresso, then pour over ice and top with cold milk, like the [[Iced Syrup Latte]]. Cacao vs cocoa: unsweetened cocoa powder works the same way. Want it sweeter? Add 1 tsp more maple syrup.",
+    "title": "Christmas Mocha",
+    "total_time": "5 min",
+    "updated_at": "2026-12-16T22:26:51.638893+00:00",
+    "yield_unit": "drink"
   },
   {
     "active_time": "45 min",
@@ -2482,6 +2779,40 @@
       },
       "servingDescription": "per roll"
     },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Mix the dough with stretch-and-folds",
+          "min": 30,
+          "range": "~30 min"
+        },
+        {
+          "label": "Rise",
+          "min": 120,
+          "range": "~2 hrs, until doubled"
+        },
+        {
+          "label": "Roll, fill and cut",
+          "min": 25,
+          "range": "~25 min"
+        },
+        {
+          "label": "Rest",
+          "min": 15,
+          "range": "15 min"
+        },
+        {
+          "label": "Bake",
+          "min": 28,
+          "range": "25-30 min"
+        },
+        {
+          "label": "Rest and ice",
+          "min": 10,
+          "range": "~10 min"
+        }
+      ]
+    },
     "size_scaling": null,
     "steps": [
       "In a bowl, mix the {yeast}, {sugar_dough}, and {milk_dough}. Add the {flour_dough} and mix until combined. Add the {salt_dough} and {butter_dough}, then stretch and fold (or coil fold) until the butter is fully incorporated.",
@@ -2517,6 +2848,7 @@
     "ingredients": [],
     "notes": "What to do with a Costco tub. Not a single recipe — a menu of high-protein uses.",
     "nutrition": null,
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "High-protein snacks & breakfast — Sweet bowl: top with fruit (berries, peach, pineapple) and a drizzle of honey.",
@@ -2654,6 +2986,40 @@
       },
       "servingDescription": "per square (1/8 of a 10×14\" pan)"
     },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Mix the dough (yeast version)",
+          "min": 10,
+          "range": "~10 min"
+        },
+        {
+          "label": "Bulk ferment",
+          "min": 105,
+          "range": "1.5-2 hrs"
+        },
+        {
+          "label": "Press into the oiled pan, rest, press again",
+          "min": 20,
+          "range": "15-20 min"
+        },
+        {
+          "label": "Proof in the pan (preheat oven to 500°F)",
+          "min": 65,
+          "range": "45-90 min"
+        },
+        {
+          "label": "Top and bake",
+          "min": 14,
+          "range": "12-16 min"
+        },
+        {
+          "label": "Rest in the pan",
+          "min": 4,
+          "range": "3-5 min"
+        }
+      ]
+    },
     "size_scaling": null,
     "steps": [
       "If using the sourdough method: feed your starter 4-8 hrs ahead so it's active and at peak (doubled, domed, floats in water) before mixing.",
@@ -2763,6 +3129,30 @@
         "protein_g": 26.7
       },
       "servingDescription": "per dough ball (unbaked, before toppings)"
+    },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Mix with rests",
+          "min": 90,
+          "range": "three 20-30 min rests"
+        },
+        {
+          "label": "Cold ferment in the fridge",
+          "min": 2160,
+          "range": "24-48 hrs (72 max)"
+        },
+        {
+          "label": "Ball and rest at room temp (preheat the stone 45+ min)",
+          "min": 150,
+          "range": "2-3 hrs"
+        },
+        {
+          "label": "Stretch, top and bake",
+          "min": 15,
+          "range": "per pizza"
+        }
+      ]
     },
     "size_scaling": {
       "baseDiameterIn": 12
@@ -2876,6 +3266,45 @@
         "protein_g": 26.2
       },
       "servingDescription": "per dough ball (unbaked, before toppings)"
+    },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Feed the starter",
+          "min": 360,
+          "range": "4-8 hrs"
+        },
+        {
+          "label": "Mix and autolyse",
+          "min": 30,
+          "range": "20-30 min"
+        },
+        {
+          "label": "Bulk ferment with folds",
+          "min": 300,
+          "range": "4-6 hrs"
+        },
+        {
+          "label": "Cold ferment in bulk",
+          "min": 2880,
+          "range": "48 hrs"
+        },
+        {
+          "label": "Divide and ball (or freeze)",
+          "min": 20,
+          "range": "~20 min"
+        },
+        {
+          "label": "Rest at room temp (preheat the stone 45+ min)",
+          "min": 90,
+          "range": "1-2 hrs"
+        },
+        {
+          "label": "Stretch, top and bake",
+          "min": 10,
+          "range": "4-6 min per pizza"
+        }
+      ]
     },
     "size_scaling": {
       "baseDiameterIn": 12
@@ -3008,6 +3437,35 @@
       },
       "servingDescription": "per piece (1/12 of the pan)"
     },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Mix and rest",
+          "min": 20,
+          "range": "20 min"
+        },
+        {
+          "label": "Folds and bulk",
+          "min": 85,
+          "range": "1.5-2 hrs from mixing"
+        },
+        {
+          "label": "Pan and rise (preheat oven for the last 20 min)",
+          "min": 55,
+          "range": "45-60 min"
+        },
+        {
+          "label": "Bake",
+          "min": 23,
+          "range": "20-25 min"
+        },
+        {
+          "label": "Cool",
+          "min": 10,
+          "range": "~10 min"
+        }
+      ]
+    },
     "size_scaling": null,
     "steps": [
       "Mix: stir the yeast into the warm water, then add the flour, salt, and 30 g olive oil. Mix with a spatula or wet hands until no dry flour remains — it will look shaggy and sticky. Cover and rest 20 minutes.",
@@ -3131,6 +3589,50 @@
         "protein_g": 5.2
       },
       "servingDescription": "per piece (1/12 of the pan)"
+    },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Feed the starter",
+          "min": 360,
+          "range": "4-8 hrs"
+        },
+        {
+          "label": "Mix and rest",
+          "min": 30,
+          "range": "30 min"
+        },
+        {
+          "label": "Stretch-and-folds",
+          "min": 90,
+          "range": "3 sets, 30 min apart"
+        },
+        {
+          "label": "Finish bulk",
+          "min": 90,
+          "range": "until 3-4 hrs from mixing"
+        },
+        {
+          "label": "Cold ferment in the fridge",
+          "min": 1080,
+          "range": "12-24 hrs"
+        },
+        {
+          "label": "Pan and rise (preheat oven for the last 20 min)",
+          "min": 150,
+          "range": "2-3 hrs"
+        },
+        {
+          "label": "Bake",
+          "min": 25,
+          "range": "22-27 min"
+        },
+        {
+          "label": "Cool",
+          "min": 10,
+          "range": "~10 min"
+        }
+      ]
     },
     "size_scaling": null,
     "steps": [
@@ -3285,6 +3787,40 @@
         "protein_g": 7.6
       },
       "servingDescription": "per donut"
+    },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Mix the dough",
+          "min": 15,
+          "range": "~15 min"
+        },
+        {
+          "label": "Rise",
+          "min": 90,
+          "range": "1.5 hrs, until doubled"
+        },
+        {
+          "label": "Divide and shape",
+          "min": 20,
+          "range": "~20 min"
+        },
+        {
+          "label": "Second rise (heat the oil)",
+          "min": 20,
+          "range": "20 min"
+        },
+        {
+          "label": "Fry",
+          "min": 30,
+          "range": "in batches"
+        },
+        {
+          "label": "Glaze",
+          "min": 10,
+          "range": "~10 min"
+        }
+      ]
     },
     "size_scaling": null,
     "steps": [
@@ -3450,6 +3986,7 @@
         }
       }
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Heat a large skillet over medium-high heat. Add the ground beef and break it apart with a spatula as it browns.",
@@ -3610,6 +4147,56 @@
       },
       "servingDescription": "per slice (1/12 loaf)"
     },
+    "schedule": {
+      "bulk_phase": 3,
+      "phases": [
+        {
+          "label": "Build the levain",
+          "min": 420,
+          "range": "4-7 hrs (shorter in a warm kitchen)"
+        },
+        {
+          "label": "Autolyse",
+          "min": 30,
+          "range": "30 min"
+        },
+        {
+          "label": "Mix in salt and levain",
+          "min": 15,
+          "range": "~15 min"
+        },
+        {
+          "label": "Bulk ferment: folds + lamination",
+          "min": 360,
+          "range": "4-8 hrs"
+        },
+        {
+          "label": "Shape",
+          "min": 20,
+          "range": "~20 min"
+        },
+        {
+          "label": "Cold proof in the fridge",
+          "min": 960,
+          "range": "14-18 hrs"
+        },
+        {
+          "label": "Preheat the Dutch oven",
+          "min": 60,
+          "range": "1 hr"
+        },
+        {
+          "label": "Bake",
+          "min": 48,
+          "range": "30 min covered + 15-20 uncovered"
+        },
+        {
+          "label": "Cool before slicing",
+          "min": 120,
+          "range": "2+ hrs"
+        }
+      ]
+    },
     "size_scaling": null,
     "steps": [
       "Levain, the evening before: mix the starter, whole wheat flour, all-purpose flour, and warm water into a stiff paste in a jar. Cover loosely and leave at room temperature about 7 hours (4-5 hours in a warm kitchen), until it is domed, bubbly, and about doubled.",
@@ -3699,6 +4286,7 @@
       },
       "servingDescription": "per tbsp"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Melt the butter in a small saucepan over low heat, or in the microwave in a heatproof bowl.",
@@ -3783,6 +4371,7 @@
       },
       "servingDescription": "per iced latte"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Brew the espresso or moka pot coffee.",
@@ -3849,6 +4438,20 @@
         "protein_g": 9.0
       },
       "servingDescription": "per 100g finished labneh"
+    },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Mix and set up the strainer",
+          "min": 5,
+          "range": "5 min"
+        },
+        {
+          "label": "Strain in the fridge",
+          "min": 720,
+          "range": "8-24 hrs"
+        }
+      ]
     },
     "size_scaling": null,
     "steps": [
@@ -4036,6 +4639,7 @@
       },
       "servingDescription": "per slice (1/10 loaf)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Preheat the oven to 175°C (350°F). Grease a 9×5\" loaf pan and line it with parchment, leaving the paper hanging over the long sides so you can lift the loaf out.",
@@ -4134,6 +4738,7 @@
       },
       "servingDescription": "per tbsp"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Crack the eggs into a wide-mouth jar or container just barely wider than your immersion blender head.",
@@ -4223,6 +4828,7 @@
       },
       "servingDescription": "per drink"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Muddle the kiwi and blueberries in the bottom of a glass or shaker until well crushed and juicy.",
@@ -4341,6 +4947,7 @@
       },
       "servingDescription": "per drink"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Stir the honey into the warm water until fully dissolved, forming a honey syrup.",
@@ -4417,6 +5024,7 @@
       },
       "servingDescription": "per dough ball (unbaked, before toppings)"
     },
+    "schedule": null,
     "size_scaling": {
       "baseDiameterIn": 12
     },
@@ -4534,6 +5142,7 @@
       },
       "servingDescription": "per container (1/4 batch, beef + sweet potatoes)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Trim the loin first: remove the thick fat cap down to about 1/8-1/4\" and cut away any large silverskin, before dividing the meat further.",
@@ -4655,6 +5264,45 @@
       },
       "servingDescription": "per mallorca (unfrosted, plain)"
     },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Proof the yeast",
+          "min": 10,
+          "range": "5-10 min"
+        },
+        {
+          "label": "Mix and knead in the butter",
+          "min": 25,
+          "range": "~25 min"
+        },
+        {
+          "label": "First rise",
+          "min": 105,
+          "range": "1.5-2 hrs"
+        },
+        {
+          "label": "Shape the coils",
+          "min": 30,
+          "range": "~30 min"
+        },
+        {
+          "label": "Second rise (preheat oven near the end)",
+          "min": 50,
+          "range": "45-60 min"
+        },
+        {
+          "label": "Bake",
+          "min": 22,
+          "range": "until golden, ~20-25 min"
+        },
+        {
+          "label": "Cool and dust",
+          "min": 12,
+          "range": "10-15 min"
+        }
+      ]
+    },
     "size_scaling": null,
     "steps": [
       "Combine the warmed milk (100°F / 38°C) with a pinch of the sugar. Sprinkle the yeast over the top and let sit 5-10 minutes until foamy — if it does not foam at all, the yeast is dead, get a fresh packet before continuing; low/slow foam means it is weak but usable, just expect a longer rise.",
@@ -4769,6 +5417,7 @@
       },
       "servingDescription": "per serving (~1/4 of batch, about 2 pancakes)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Whisk the dry ingredients (flour, baking powder, salt, baking soda) together in one bowl.",
@@ -4910,6 +5559,7 @@
       },
       "servingDescription": "per serving (~1/4 of batch, about 2-3 pancakes)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Whisk together the dry ingredients (flour, sugar, baking powder, baking soda, salt) and set aside.",
@@ -4938,7 +5588,7 @@
     "category": "Breakfast & Snacks",
     "complete": true,
     "created_at": "2026-10-12T13:52:20.93766+00:00",
-    "favorite": false,
+    "favorite": true,
     "guide": null,
     "id": "r_pancakes_sourdough_discard",
     "ingredients": [
@@ -5053,6 +5703,7 @@
       },
       "servingDescription": "per pancake (about 4\", 65 g batter)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "In a large bowl, whisk together the flour, sugar, baking powder, baking soda, and salt.",
@@ -5195,6 +5846,7 @@
       },
       "servingDescription": "per pancake (about 4 in, 60 g batter)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "In a large bowl, whisk together the flour, sugar, baking powder, baking soda, and salt.",
@@ -5329,6 +5981,7 @@
       },
       "servingDescription": "per full batch (one very large serving; halve for a normal portion)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Pat the chicken breast dry and pound to an even 1/2\"-3/4\" thickness (a rolling pin or the flat side of a meat mallet works). Season both sides generously with salt, pepper, and garlic powder if using.",
@@ -5436,6 +6089,7 @@
       },
       "servingDescription": "per 1/4 cup (about 60 g, 1/8 of the batch)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Core the tomatoes, cut them in half lengthwise, and scoop out the seeds and watery jelly with a spoon. Dice the flesh into small, even 1/4 in (6 mm) pieces.",
@@ -5577,6 +6231,30 @@
         "protein_g": 22.6
       },
       "servingDescription": "per serving (1/4 of the meat, salt crust excluded since it's discarded)"
+    },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Rub and dry-brine in the fridge",
+          "min": 900,
+          "range": "12-18 hrs"
+        },
+        {
+          "label": "Rest at room temp",
+          "min": 25,
+          "range": "20-30 min"
+        },
+        {
+          "label": "Low cook (salt crust)",
+          "min": 52,
+          "range": "45-60 min"
+        },
+        {
+          "label": "Crisp in the air fryer",
+          "min": 20,
+          "range": "15-25 min"
+        }
+      ]
     },
     "size_scaling": null,
     "steps": [
@@ -5724,6 +6402,7 @@
       },
       "servingDescription": "per stuffed arepa (1/8 batch)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Poach the chicken: cover the breasts with water (or stock) in a pot, add a pinch of salt, bring to a simmer, and cook 15-20 minutes until internal temp hits 165°F. Let cool, then shred finely with two forks or dice small.",
@@ -5760,6 +6439,7 @@
     "ingredients": [],
     "notes": "Quick-reference ratios for topping a cheesecake, ranked by style. Not full recipes — just the ratio, method in one line, and what it pairs with.",
     "nutrition": null,
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Berry Coulis (restaurant classic — never wrong): 250 g berries (raspberry, strawberry, or blueberry) · 60 g sugar · 10 g lemon juice. Simmer, blend, strain. Best with NY cheesecake, vanilla bean cheesecake, Teddy Graham crust, or Oreo crust.",
@@ -5864,6 +6544,7 @@
       },
       "servingDescription": "per 1/4 can (enough for one 12\" pizza)"
     },
+    "schedule": null,
     "size_scaling": {
       "baseDiameterIn": 12
     },
@@ -6020,6 +6701,60 @@
       },
       "servingDescription": "per slice (1/12 loaf)"
     },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Feed the starter",
+          "min": 720,
+          "range": "~12 hrs"
+        },
+        {
+          "label": "Scald milk, make tangzhong, cool",
+          "min": 45,
+          "range": "~45 min"
+        },
+        {
+          "label": "Mix and knead",
+          "min": 25,
+          "range": "20 min knead"
+        },
+        {
+          "label": "Rest with stretch-and-folds",
+          "min": 90,
+          "range": "30 min + 2-3 folds"
+        },
+        {
+          "label": "Fridge overnight",
+          "min": 600,
+          "range": "overnight"
+        },
+        {
+          "label": "Warm up and rise",
+          "min": 120,
+          "range": "~2 hrs"
+        },
+        {
+          "label": "Divide, rest, shape",
+          "min": 30,
+          "range": "~30 min"
+        },
+        {
+          "label": "Final proof (preheat oven for the last 30 min)",
+          "min": 420,
+          "range": "6-8 hrs"
+        },
+        {
+          "label": "Bake",
+          "min": 27,
+          "range": "7 min + 20 min"
+        },
+        {
+          "label": "Cool completely",
+          "min": 120,
+          "range": "~2 hrs"
+        }
+      ]
+    },
     "size_scaling": null,
     "steps": [
       "Day 1 morning: feed your starter ~12 hrs before mixing — it should more than double, with bubbles distributed evenly.",
@@ -6149,6 +6884,51 @@
         }
       }
     },
+    "schedule": {
+      "bulk_phase": 2,
+      "phases": [
+        {
+          "label": "Feed the starter",
+          "min": 360,
+          "range": "4-8 hrs, until doubled"
+        },
+        {
+          "label": "Mix and autolyse",
+          "min": 30,
+          "range": "20-30 min"
+        },
+        {
+          "label": "Add salt; bulk ferment with stretch-and-folds",
+          "min": 300,
+          "range": "4-6 hrs"
+        },
+        {
+          "label": "Pre-shape, rest, final shape",
+          "min": 40,
+          "range": "~40 min"
+        },
+        {
+          "label": "Cold retard in the fridge",
+          "min": 960,
+          "range": "12-24 hrs"
+        },
+        {
+          "label": "Preheat oven and Dutch oven",
+          "min": 45,
+          "range": "45-60 min"
+        },
+        {
+          "label": "Bake",
+          "min": 45,
+          "range": "20 min covered + 20-25 uncovered"
+        },
+        {
+          "label": "Cool before slicing",
+          "min": 60,
+          "range": "1+ hr"
+        }
+      ]
+    },
     "size_scaling": null,
     "steps": [
       "Feed your starter 4-8 hrs ahead so it's active and at peak (doubled, domed, floats in water) when mixing.",
@@ -6246,6 +7026,7 @@
       },
       "servingDescription": "per tbsp"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Warm the honey in a small pan over low heat until runny, about 30-45 seconds. Don't let it boil — just loosen it up.",
@@ -6424,6 +7205,25 @@
       },
       "servingDescription": "per serving (pudding + toffee sauce, 1/18 of the full batch)"
     },
+    "schedule": {
+      "phases": [
+        {
+          "label": "Soak dates and mix",
+          "min": 30,
+          "range": "~30 min"
+        },
+        {
+          "label": "Bake",
+          "min": 38,
+          "range": "35-40 min loaf pans"
+        },
+        {
+          "label": "Rest before serving",
+          "min": 10,
+          "range": "~10 min"
+        }
+      ]
+    },
     "size_scaling": null,
     "steps": [
       "Chop the dates finely (smaller pieces soften faster). Pour the boiling water directly over them, then immediately add the baking soda — this helps break the dates down for a lighter crumb.",
@@ -6518,6 +7318,7 @@
       },
       "servingDescription": "per 25 g serving (one drink)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Combine the apple cider, brown sugar, cinnamon sticks, cloves, and cardamom in a saucepan over medium heat. Stir until the sugar dissolves.",
@@ -6593,6 +7394,7 @@
       },
       "servingDescription": "per 25 g serving (one drink)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Combine the sugar, water, vanilla paste, and salt in a small saucepan.",
@@ -6676,6 +7478,7 @@
       },
       "servingDescription": "per slice, crust only (1/12 of an 8\" cheesecake)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Pulse the Teddy Grahams in a food processor until they reach a fine, sand-like texture — no big chunks, which create weak spots in the crust.",
@@ -6815,6 +7618,7 @@
       },
       "servingDescription": "per serving (1/12 cake)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Bizcocho: in a bowl, beat the egg whites until stiff, snowy peaks form.",
@@ -6912,6 +7716,7 @@
       },
       "servingDescription": "per tbsp"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Add the sugar to a heavy saucepan over medium heat. Don't stir — gently swirl the pan as it melts. Cook until deep amber, the color of dark honey or copper (not pale, not burnt).",
@@ -7191,6 +7996,7 @@
       },
       "servingDescription": "per slice (1/16 of the base 3-layer 8 in cake)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Preheat the oven to 350°F (175°C). Grease {yield} round pans ({diameter} in wide, 2 in deep), line the bottoms with parchment, then grease the parchment and dust the pans with flour. If the pans will not all fit on one rack, use the upper-middle and lower-middle positions.",
@@ -7449,6 +8255,7 @@
       },
       "servingDescription": "per slice (1/12 cake)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Preheat the oven to 350°F (175°C). Grease and flour two 9×5 in loaf pans, and line the bottoms with parchment.",
@@ -7723,6 +8530,7 @@
       },
       "servingDescription": "per slice (1/16 of the base 3-layer 8 in cake)"
     },
+    "schedule": null,
     "size_scaling": null,
     "steps": [
       "Preheat the oven to 350°F (175°C). Grease {yield} round pans ({diameter} in wide, 2 in deep), line the bottoms with parchment, then grease the parchment and dust the pans with flour. If the pans will not all fit on one rack, use the upper-middle and lower-middle positions.",
